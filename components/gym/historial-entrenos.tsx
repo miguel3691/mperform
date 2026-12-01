@@ -128,15 +128,15 @@ export function HistorialEntrenos({ sesiones, catalogo, editandoId, pendiente, o
                 sesion.id === editandoId ? "border-primary/40 bg-accent/50" : "bg-card/40",
               )}
             >
-              <div className="flex flex-wrap items-start gap-4">
+              <div className="grid grid-cols-[auto_1fr] items-start gap-x-4 gap-y-3 sm:grid-cols-[auto_1fr_auto]">
                 <div className="bg-brand-gradient grid size-14 shrink-0 place-items-center rounded-2xl text-white shadow-[0_8px_20px_-10px_var(--brand)]">
                   <div className="text-center leading-none">
                     <p className="font-heading text-xl font-bold">{format(fecha, "d")}</p>
                     <p className="text-[10px] font-semibold uppercase">{format(fecha, "MMM", { locale: es })}</p>
                   </div>
                 </div>
-                <div className="min-w-0 flex-1 space-y-1.5">
-                  <p className="font-heading font-semibold first-letter:uppercase">
+                <div className="col-span-2 row-start-2 min-w-0 space-y-1.5 sm:col-span-1 sm:col-start-2 sm:row-start-1">
+                  <p className={cn("font-heading font-semibold first-letter:uppercase", !abierto && "hidden sm:block")}>
                     {format(fecha, "EEEE d 'de' MMMM yyyy", { locale: es })}
                   </p>
                   <p className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
@@ -156,7 +156,7 @@ export function HistorialEntrenos({ sesiones, catalogo, editandoId, pendiente, o
                     ))}
                   </div>
                 </div>
-                <div className="flex items-center gap-1" onClick={(ev) => ev.stopPropagation()} onKeyDown={(ev) => ev.stopPropagation()}>
+                <div className="col-start-2 row-start-1 flex items-center gap-1 justify-self-end sm:col-start-3" onClick={(ev) => ev.stopPropagation()} onKeyDown={(ev) => ev.stopPropagation()}>
                   <Button size="icon-sm" variant="ghost" aria-label="Editar entreno" onClick={() => onEditar(sesion)}>
                     <Pencil className="size-4" />
                   </Button>
