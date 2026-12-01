@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
-import { CopyPlus, History, Pencil, Trash2, Trophy } from "lucide-react";
+import { ChevronDown, CopyPlus, History, Pencil, Trash2, Trophy } from "lucide-react";
 
 import { EjercicioThumb, GrupoBadge } from "@/components/gym/grupos";
 import { Button } from "@/components/ui/button";
@@ -41,6 +41,16 @@ type Props = {
 export function HistorialEntrenos({ sesiones, catalogo, editandoId, pendiente, onEditar, onRepetir, onEliminar }: Props) {
   const [mes, setMes] = useState("todos");
   const [visibles, setVisibles] = useState(POR_PAGINA);
+  const [abiertos, setAbiertos] = useState<Set<string>>(() => new Set());
+
+  function alternar(id: string) {
+    setAbiertos((prev) => {
+      const siguiente = new Set(prev);
+      if (siguiente.has(id)) siguiente.delete(id);
+      else siguiente.add(id);
+      return siguiente;
+    });
+  }
 
   const records = useMemo(() => recordsPorSesion(sesiones), [sesiones]);
   const meses = useMemo(() => {
@@ -98,11 +108,23 @@ export function HistorialEntrenos({ sesiones, catalogo, editandoId, pendiente, o
           const r = resumenSesion(sesion, catalogo);
           const fecha = aFecha(sesion.fecha);
           const recordsSesion = sesion.ejercicios.filter((e) => records.has(`${sesion.id}:${e.ejercicioId}`)).length;
+          const abierto = abiertos.has(sesion.id);
           return (
             <article
               key={sesion.id}
+              role="button"
+              tabIndex={0}
+              aria-expanded={abierto}
+              onClick={() => alternar(sesion.id)}
+              onKeyDown={(ev) => {
+                if (ev.target !== ev.currentTarget) return;
+                if (ev.key === "Enter" || ev.key === " ") {
+                  ev.preventDefault();
+                  alternar(sesion.id);
+                }
+              }}
               className={cn(
-                "rounded-2xl border p-4 transition-colors",
+                "cursor-pointer rounded-2xl border p-4 transition-colors hover:bg-accent/30 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                 sesion.id === editandoId ? "border-primary/40 bg-accent/50" : "bg-card/40",
               )}
             >
@@ -134,7 +156,7 @@ export function HistorialEntrenos({ sesiones, catalogo, editandoId, pendiente, o
                     ))}
                   </div>
                 </div>
-                <div className="flex gap-1">
+                <div className="flex items-center gap-1" onClick={(ev) => ev.stopPropagation()} onKeyDown={(ev) => ev.stopPropagation()}>
                   <Button size="icon-sm" variant="ghost" aria-label="Editar entreno" onClick={() => onEditar(sesion)}>
                     <Pencil className="size-4" />
                   </Button>
@@ -166,32 +188,40 @@ export function HistorialEntrenos({ sesiones, catalogo, editandoId, pendiente, o
                       </DialogFooter>
                     </DialogContent>
                   </Dialog>
+                  <ChevronDown
+                    aria-hidden
+                    className={cn("ml-1 size-5 shrink-0 text-muted-foreground transition-transform", abierto && "rotate-180")}
+                  />
                 </div>
               </div>
 
-              <ul className="mt-3 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                {sesion.ejercicios.map((e, i) => {
-                  const ejercicio = catalogo.get(e.ejercicioId);
-                  const record = records.has(`${sesion.id}:${e.ejercicioId}`);
-                  return (
-                    <li key={i} className="flex min-w-0 items-center gap-2.5 rounded-xl bg-muted/50 p-2">
-                      {ejercicio ? <EjercicioThumb ejercicio={ejercicio} size="sm" /> : null}
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium break-words">{ejercicio?.nombre ?? "Ejercicio eliminado"}</p>
-                        <p className="text-xs text-muted-foreground tabular-nums break-words">
-                          {textoSeries(e.series, ejercicio?.medida ?? "fuerza")}
-                        </p>
-                      </div>
-                      {record ? (
-                        <span title="Récord personal">
-                          <Trophy className="size-4 shrink-0 text-[color-mix(in_oklch,var(--warning),black_20%)] dark:text-warning" />
-                        </span>
-                      ) : null}
-                    </li>
-                  );
-                })}
-              </ul>
-              {sesion.notas ? <p className="mt-3 text-sm text-muted-foreground italic">“{sesion.notas}”</p> : null}
+              {abierto ? (
+                <>
+                  <ul className="mt-3 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                    {sesion.ejercicios.map((e, i) => {
+                      const ejercicio = catalogo.get(e.ejercicioId);
+                      const record = records.has(`${sesion.id}:${e.ejercicioId}`);
+                      return (
+                        <li key={i} className="flex min-w-0 items-center gap-2.5 rounded-xl bg-muted/50 p-2">
+                          {ejercicio ? <EjercicioThumb ejercicio={ejercicio} size="sm" /> : null}
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm font-medium break-words">{ejercicio?.nombre ?? "Ejercicio eliminado"}</p>
+                            <p className="text-xs text-muted-foreground tabular-nums break-words">
+                              {textoSeries(e.series, ejercicio?.medida ?? "fuerza")}
+                            </p>
+                          </div>
+                          {record ? (
+                            <span title="Récord personal">
+                              <Trophy className="size-4 shrink-0 text-[color-mix(in_oklch,var(--warning),black_20%)] dark:text-warning" />
+                            </span>
+                          ) : null}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  {sesion.notas ? <p className="mt-3 text-sm text-muted-foreground italic">“{sesion.notas}”</p> : null}
+                </>
+              ) : null}
             </article>
           );
         })}
