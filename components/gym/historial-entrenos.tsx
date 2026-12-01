@@ -169,16 +169,16 @@ export function HistorialEntrenos({ sesiones, catalogo, editandoId, pendiente, o
                 </div>
               </div>
 
-              <ul className="mt-3 grid gap-1.5 sm:grid-cols-2">
+              <ul className="mt-3 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                 {sesion.ejercicios.map((e, i) => {
                   const ejercicio = catalogo.get(e.ejercicioId);
                   const record = records.has(`${sesion.id}:${e.ejercicioId}`);
                   return (
-                    <li key={i} className="flex items-center gap-2.5 rounded-xl bg-muted/50 p-2">
+                    <li key={i} className="flex min-w-0 items-center gap-2.5 rounded-xl bg-muted/50 p-2">
                       {ejercicio ? <EjercicioThumb ejercicio={ejercicio} size="sm" /> : null}
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium">{ejercicio?.nombre ?? "Ejercicio eliminado"}</p>
-                        <p className="truncate text-xs text-muted-foreground tabular-nums">
+                        <p className="text-sm font-medium break-words">{ejercicio?.nombre ?? "Ejercicio eliminado"}</p>
+                        <p className="text-xs text-muted-foreground tabular-nums break-words">
                           {textoSeries(e.series, ejercicio?.medida ?? "fuerza")}
                         </p>
                       </div>
