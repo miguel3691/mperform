@@ -534,7 +534,7 @@ export function MesesDashboard({ meses: iniciales }: { meses: MesAhorro[] }) {
           </Select>
         </CardHeader>
         <CardContent>
-          <div className="max-h-[640px] overflow-auto rounded-xl border">
+          <div className="max-h-[640px] overflow-auto rounded-xl border [&_[data-slot=table-container]]:overflow-visible">
             <Table className="min-w-[1320px] text-[13px] [&_td]:px-1.5 [&_th]:px-1.5">
               <TableHeader className="sticky top-0 z-20 bg-muted/90 backdrop-blur">
                 <TableRow>
